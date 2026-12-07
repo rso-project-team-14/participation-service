@@ -19,7 +19,7 @@ COPY go.mod go.sum ./
 RUN go mod download
 
 # Start air for live reloading
-CMD ["air"]
+CMD ["air", "--build.cmd", "go build -buildvcs=false -o ./tmp/main ./cmd/participation", "--build.bin", "./tmp/main"]
 
 # Builder stage
 # =============================================================================
@@ -40,7 +40,7 @@ COPY . .
 
 # Build the application
 # Turn off CGO to ensure static binaries
-RUN CGO_ENABLED=0 go build -o participation
+RUN CGO_ENABLED=0 go build -o participation ./cmd/participation
 
 # Production stage
 # =============================================================================
