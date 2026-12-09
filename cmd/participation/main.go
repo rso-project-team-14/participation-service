@@ -1,11 +1,13 @@
-// Command participation starts the participation service. Wiring only.
+// Command participation starts the participation service.
 package main
 
 import (
 	"context"
 	"errors"
+	"io"
 	"log/slog"
-	nethttp "net/http"
+	"net"
+	"net/http"
 	"os"
 	"os/signal"
 	"syscall"
@@ -16,38 +18,65 @@ import (
 	apihttp "github.com/rso-project-team-14/participation-service/internal/http"
 )
 
+const version = "0.1.0"
+
 func main() {
-	cfg := config.Load()
-
-	var level slog.Level
-	if err := level.UnmarshalText([]byte(cfg.LogLevel)); err != nil {
-		level = slog.LevelInfo
+	if err := run(); err != nil {
+		newLogger(os.Stdout, slog.LevelInfo).Error("service stopped", "error", err.Error())
+		os.Exit(1)
 	}
-	log := slog.New(slog.NewJSONHandler(os.Stdout, &slog.HandlerOptions{Level: level})).
-		With("service", cfg.ServiceName)
+}
 
-	svc := domain.NewService(cfg.ServiceName, time.Now)
-	srv := &nethttp.Server{
-		Addr:              ":" + cfg.Port,
-		Handler:           apihttp.NewHandler(svc, log),
+// newLogger returns a JSON logger whose timestamps are UTC.
+func newLogger(w io.Writer, level slog.Level) *slog.Logger {
+	return slog.New(slog.NewJSONHandler(w, &slog.HandlerOptions{
+		Level: level,
+		ReplaceAttr: func(groups []string, a slog.Attr) slog.Attr {
+			if len(groups) == 0 && a.Key == slog.TimeKey && a.Value.Kind() == slog.KindTime {
+				a.Value = slog.TimeValue(a.Value.Time().UTC())
+			}
+			return a
+		},
+	}))
+}
+
+func run() error {
+	cfg, err := config.Load(os.Getenv)
+	if err != nil {
+		return err
+	}
+	logger := newLogger(os.Stdout, cfg.LogLevel).With("service", cfg.ServiceName)
+
+	svc := domain.New(cfg.ServiceName, version, time.Now)
+	srv := &http.Server{
+		Handler:           apihttp.NewRouter(svc, logger),
 		ReadHeaderTimeout: 5 * time.Second,
 	}
 
-	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGTERM, os.Interrupt)
+	ln, err := net.Listen("tcp", ":"+cfg.Port)
+	if err != nil {
+		return err
+	}
+	svc.MarkStarted()
+	logger.Info("listening", "addr", ln.Addr().String(), "version", version)
+
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
-	go func() {
-		<-ctx.Done()
-		shutdownCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
-		defer cancel()
-		_ = srv.Shutdown(shutdownCtx)
-	}()
+	errc := make(chan error, 1)
+	go func() { errc <- srv.Serve(ln) }()
 
-	svc.MarkStarted()
-	log.Info("listening", "addr", srv.Addr)
-	if err := srv.ListenAndServe(); err != nil && !errors.Is(err, nethttp.ErrServerClosed) {
-		log.Error("server failed", "error", err)
-		os.Exit(1)
+	select {
+	case err := <-errc:
+		return err
+	case <-ctx.Done():
 	}
-	log.Info("stopped")
+
+	logger.Info("shutting down")
+	shutdownCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	if err := srv.Shutdown(shutdownCtx); err != nil && !errors.Is(err, http.ErrServerClosed) {
+		return err
+	}
+	return nil
 }

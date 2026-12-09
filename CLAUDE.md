@@ -59,9 +59,9 @@ The `changelog/` directory in `general` is a historical record for people. Do no
 ## Repository specifics
 
 - Go version: 1.27 (`go.mod`). Standard library only so far (`net/http` mux, `log/slog`). Module: `github.com/rso-project-team-14/participation-service`.
-- Layout (Stage 1): `cmd/participation`, `internal/{config,domain,http}`, `openapi.yaml`. `store`, `client`, `migrations` come in Stage 2.
+- Layout (Stage 1): `cmd/participation`, `internal/{config,domain,http}`, `api/openapi.yaml`. `store`, `client`, `migrations` come in Stage 2.
 - Stage 1 is implemented (health, ping, tests). Deployment files (Docker, Helm, pipeline) are the team's, not an agent's.
-- Not done yet: RFC 7807 problem+json for 404/405 (no business errors exist yet).
+- Stage 1 code mirrors `company-service` (branch `zl/feat-implement-stage-1`): RFC 7807 problem+json for 404/405/500, request-ID and panic-recovery middleware, env config validation.
 
 ## Commands
 

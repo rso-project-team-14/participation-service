@@ -1,8 +1,0 @@
-# Not needed in the build context
-.git
-.github
-bin/
-*.md
-Dockerfile
-.dockerignore
-/tmp/
