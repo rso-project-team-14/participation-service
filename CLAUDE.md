@@ -43,9 +43,9 @@ These files in the `general` repository (`rso-project-team-14/general`, branch `
 | File | Link | Last read hash |
 |---|---|---|
 | `plan.md` | `https://github.com/rso-project-team-14/general/blob/main/plan.md` | `23e237c0af42cecb5f290d9ba240c572279362ba0a5a3bd613c868d92cf468ea` |
-| `api/participation.md` | `https://github.com/rso-project-team-14/general/blob/main/api/participation.md` | _none yet_ |
-| `api/challenge.md` | `https://github.com/rso-project-team-14/general/blob/main/api/challenge.md` | _none yet_ |
-| `docs/stages/stage-1-demo.md` | `https://github.com/rso-project-team-14/general/blob/main/docs/stages/stage-1-demo.md` | _none yet_ |
+| `api/participation.md` | `https://github.com/rso-project-team-14/general/blob/main/api/participation.md` | `0c10ca65f6c034ed4f6b91fbaf82b9ceee4988c18efafcc30a510478afd22e88` |
+| `api/challenge.md` | `https://github.com/rso-project-team-14/general/blob/main/api/challenge.md` | `f2f6c2d11873976a9ef2c8333cb6024b34e630cdacd3c00d0704066b4cb9dd2b` |
+| `docs/stages/stage-1-demo.md` | `https://github.com/rso-project-team-14/general/blob/main/docs/stages/stage-1-demo.md` | `951b14962aea3717bd374d5c8f8c182629d93d8018c1207bf387bb22552d4a08` |
 
 `api/challenge.md` is listed because `participation` consumes `ChallengePublished` events and calls the snapshot endpoint of `challenge`.
 
@@ -58,12 +58,14 @@ The `changelog/` directory in `general` is a historical record for people. Do no
 
 ## Repository specifics
 
-- Go version: TBD (the repository has no code yet).
-- Internal layout, deviations from the plan, and implementation choices for events and data: none yet. Record them here when they are decided.
+- Go version: 1.27 (`go.mod`). Standard library only so far (`net/http` mux, `log/slog`). Module: `github.com/rso-project-team-14/participation-service`.
+- Layout (Stage 1): `cmd/participation`, `internal/{config,domain,http}`, `api/openapi.yaml`. `store`, `client`, `migrations` come in Stage 2.
+- Stage 1 is implemented (health, ping, tests). Deployment files (Docker, Helm, pipeline) are the team's, not an agent's.
+- Stage 1 code mirrors `company-service` (branch `zl/feat-implement-stage-1`): RFC 7807 problem+json for 404/405/500, request-ID and panic-recovery middleware, env config validation.
 
 ## Commands
 
-Beyond `make build` and `make test`: TBD until local development (plan 1.5) is decided.
+`make build` (binary in `bin/participation`) and `make test`. Others: TBD until local development (plan 1.5) is decided.
 
 ## Rules for Claude
 
