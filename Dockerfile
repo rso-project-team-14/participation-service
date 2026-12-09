@@ -1,26 +1,6 @@
 # Use Go 1.27 bookworm as base image
 FROM golang:1.27-bookworm AS base
 
-# Development stage
-# =============================================================================
-# Create a development stage based on the "base" image
-FROM base AS development
-
-# Change the working directory to /app
-WORKDIR /app
-
-# Install the air CLI for auto-reloading
-RUN go install github.com/air-verse/air@latest
-
-# Copy the go.mod and go.sum files to the /app directory
-COPY go.mod go.sum ./
-
-# Install dependencies
-RUN go mod download
-
-# Start air for live reloading
-CMD ["air", "--build.cmd", "go build -buildvcs=false -o ./tmp/main ./cmd/participation", "--build.bin", "./tmp/main"]
-
 # Builder stage
 # =============================================================================
 # Create a builder stage based on the "base" image
