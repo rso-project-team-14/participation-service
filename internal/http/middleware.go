@@ -70,3 +70,22 @@ func withMiddleware(next http.Handler, logger *slog.Logger) http.Handler {
 		next.ServeHTTP(rec, r)
 	})
 }
+
+// TEMPORARY: withCORS allows every origin so the frontend can call the service
+// during development. Replace it with an origin allow-list (or remove it when
+// traffic goes through the gateway) before production.
+func withCORS(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		h := w.Header()
+		h.Set("Access-Control-Allow-Origin", "*")
+		h.Set("Access-Control-Expose-Headers", requestIDHeader)
+		if r.Method == http.MethodOptions && r.Header.Get("Access-Control-Request-Method") != "" {
+			h.Set("Access-Control-Allow-Methods", "GET, HEAD, POST, PUT, PATCH, DELETE, OPTIONS")
+			h.Set("Access-Control-Allow-Headers", "Content-Type, Authorization, "+requestIDHeader)
+			h.Set("Access-Control-Max-Age", "600")
+			w.WriteHeader(http.StatusNoContent)
+			return
+		}
+		next.ServeHTTP(w, r)
+	})
+}

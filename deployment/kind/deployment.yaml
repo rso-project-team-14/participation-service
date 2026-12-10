@@ -1,0 +1,29 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app: participation
+  name: participation
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: participation
+  strategy:
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 1
+    type: RollingUpdate
+  template:
+    metadata:
+      labels:
+        app: participation
+    spec:
+      containers:
+      - image: not-present:latest
+        imagePullPolicy: IfNotPresent
+        name: participation
+        resources: {}
+      dnsPolicy: ClusterFirst
+      restartPolicy: Always
+      terminationGracePeriodSeconds: 30
