@@ -21,7 +21,8 @@ func NewRouter(svc *domain.Service, logger *slog.Logger) http.Handler {
 		writeProblem(w, http.StatusNotFound, "no such resource")
 	})
 
-	return withMiddleware(mux, logger)
+	// TEMPORARY: CORS open to all origins, see withCORS.
+	return withCORS(withMiddleware(mux, logger))
 }
 
 // get registers a GET route (which also serves HEAD); any other method on the
