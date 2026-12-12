@@ -1,0 +1,12 @@
+# Not needed in the build context
+.git
+.github
+bin/
+*.md
+Dockerfile
+.dockerignore
+/tmp/
+
+# Local secrets and environment files
+**/.env
+**/.env.*
