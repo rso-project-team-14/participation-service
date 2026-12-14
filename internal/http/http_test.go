@@ -160,3 +160,24 @@ func TestPanicRecovered(t *testing.T) {
 		t.Errorf("panic not logged: %s", logs.String())
 	}
 }
+
+// TEMPORARY: covers the allow-all CORS in withCORS.
+func TestCORS(t *testing.T) {
+	h := newTestRouter(true, io.Discard)
+
+	rec := do(h, http.MethodGet, "/api/v1/ping", map[string]string{"Origin": "http://example.com"})
+	if rec.Code != http.StatusOK || rec.Header().Get("Access-Control-Allow-Origin") != "*" {
+		t.Errorf("simple request: status %d, allow-origin %q", rec.Code, rec.Header().Get("Access-Control-Allow-Origin"))
+	}
+
+	rec = do(h, http.MethodOptions, "/api/v1/ping", map[string]string{
+		"Origin":                        "http://example.com",
+		"Access-Control-Request-Method": "GET",
+	})
+	if rec.Code != http.StatusNoContent {
+		t.Errorf("preflight: status %d", rec.Code)
+	}
+	if rec.Header().Get("Access-Control-Allow-Origin") != "*" || rec.Header().Get("Access-Control-Allow-Methods") == "" {
+		t.Errorf("preflight headers: %v", rec.Header())
+	}
+}
