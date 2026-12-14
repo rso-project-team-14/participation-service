@@ -36,5 +36,10 @@ COPY --from=builder /build/participation ./
 # Document the port that may need to be published
 EXPOSE 8080
 
+# Run as an unprivileged user. scratch has no /etc/passwd, so use a numeric
+# UID:GID (65532 is the conventional "nonroot" ID); numeric IDs also let
+# Kubernetes verify runAsNonRoot.
+USER 65532:65532
+
 # Start the application
 CMD ["/prod/participation"]

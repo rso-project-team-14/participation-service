@@ -6,3 +6,7 @@ bin/
 Dockerfile
 .dockerignore
 /tmp/
+
+# Local secrets and environment files
+**/.env
+**/.env.*
