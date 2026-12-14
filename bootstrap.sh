@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-cd deployment/kind
-chmod +x apply.sh
-./apply.sh
-cd ../..
-chmod +x build-image.sh
-./build-image.sh
+# Directory of this script (the repository root), so it works from any working directory.
+DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+chmod +x "$DIR/deployment/kind/apply.sh" "$DIR/build-image.sh"
+"$DIR/deployment/kind/apply.sh"
+"$DIR/build-image.sh"
