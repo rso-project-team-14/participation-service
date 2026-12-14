@@ -1,3 +1,6 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
 cd deployment/kind
 chmod +x apply.sh
 ./apply.sh
