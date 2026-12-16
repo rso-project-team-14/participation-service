@@ -1,26 +1,43 @@
 # participation-service
 Challenge participation logging and supervision microservice for the Mi platform.
 
-## Local development
+## Local development with kind
 
-The cluster itself is first set from the general repository, follow the steps there. 
-In order to bring the given microservice up into the cluster, run the following command.
+### Prerequisites
+
+- Docker
+- kind
+- kubectl
+- Bash (Git Bash on Windows)
+- A running `mi` cluster with Envoy Gateway, initialized using `kind/bootstrap.sh` from the general repository.
+
+### Deploy locally
+
+Run from the repository root:
 
 ```bash
-chmod +x bootstrap.sh
 ./bootstrap.sh
 ```
 
-When changing the application code, the imge can be rebuilt and updated in the cloud.
+The script builds the production Docker image, assigns a timestamp-based tag, loads the image into the local kind cluster, applies the Kubernetes manifests and waits for the deployment rollout to complete.
+
+Run the same script again to deploy an updated version.
+
+### Verify the deployment
 
 ```bash
-# builds the image, loads it into the kind cluster and triggers the rollout with the new image
-./build-image.sh
+kubectl --context kind-mi get pods
+kubectl --context kind-mi get deployment participation
+curl http://localhost:8080/api/participation/v1/ping
 ```
 
-On the other hand, after changing the deployment files in `deployment/kind`, you should run:
+The deployment runs three replicas and uses startup, readiness and liveness probes. External API traffic is routed through the shared Envoy Gateway to the internal ClusterIP Service.
 
-```bash
-cd deployment/kind
-./apply.sh
-```
+### Deployment files
+
+- `bootstrap.sh` – local deployment entry point.
+- `build-image.sh` – builds and loads the Docker image.
+- `deployment/kind/apply.sh` – applies the manifests with the specified image and verifies the rollout.
+- `deployment/kind/deployment.yaml` – application deployment and health probes.
+- `deployment/kind/service.yaml` – internal Kubernetes Service.
+- `deployment/kind/http-route.yaml` – gateway routing and URL rewriting.

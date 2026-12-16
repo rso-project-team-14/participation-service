@@ -1,10 +1,17 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Directory of this script, so it works from any working directory.
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+IMAGE="${1:?Docker image must be specified}"
 
-# apply the manitests from this repo - DEV only!
-kubectl --context kind-mi apply -f "$DIR/deployment.yaml"
-kubectl --context kind-mi apply -f "$DIR/http-route.yaml"
 kubectl --context kind-mi apply -f "$DIR/service.yaml"
+kubectl --context kind-mi apply -f "$DIR/http-route.yaml"
+
+kubectl --context kind-mi set image \
+    -f "$DIR/deployment.yaml" \
+    participation="$IMAGE" \
+    --local -o yaml |
+    kubectl --context kind-mi apply -f -
+
+kubectl --context kind-mi rollout status \
+    deployment/participation --timeout=120s
